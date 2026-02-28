@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel de Vendas | Mega Feirão G30</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Ícones Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        .animate-shimmer {
+            animation: shimmer 2s infinite;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #06120b; 
+            border-radius: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #163323; 
+            border-radius: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #1f4731; 
+        }
+        
+        /* Prevenir quebra de layout no scroll */
+        html, body {
+            overflow-x: hidden;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-[#06120b] text-zinc-100 font-sans p-2 md:p-6 relative overflow-x-hidden">
+
+    <!-- Luzes de Fundo -->
+    <div class="fixed top-[-10%] left-[20%] w-[60%] h-[40%] bg-[#0f2e1e]/40 blur-[120px] rounded-full pointer-events-none z-0"></div>
+    <div class="fixed bottom-0 right-0 w-[40%] h-[40%] bg-[#FF5500]/10 blur-[120px] rounded-full pointer-events-none z-0"></div>
+
+    <div class="relative z-10">
+        <!-- Cabeçalho -->
+        <header class="max-w-7xl mx-auto mb-10 flex flex-col items-center justify-center mt-6">
+            <div class="mb-6 flex flex-wrap justify-center gap-3">
+                <div class="bg-[#FF5500] text-white px-5 py-1.5 rounded-full text-xs font-bold tracking-widest uppercase shadow-[0_0_15px_rgba(255,85,0,0.3)]">
+                    O Desafio
+                </div>
+                <div class="bg-[#0b1f14] border border-[#FF5500]/50 text-[#FF5500] px-5 py-1.5 rounded-full text-xs font-black tracking-widest uppercase flex items-center shadow-[0_0_15px_rgba(255,85,0,0.1)]">
+                    <i data-lucide="clock" class="w-4 h-4 mr-2"></i>
+                    <span id="timer-display">--:--:--</span>
+                </div>
+            </div>
+            <div class="relative inline-block text-center w-full px-4">
+                <h1 class="text-3xl md:text-5xl lg:text-6xl font-black text-white tracking-tighter uppercase italic leading-[1.1] drop-shadow-lg">
+                    Um feirão para fazer<br/>
+                    história no <span class="text-[#FF5500]">Brasil!</span>
+                </h1>
+            </div>
+            <p class="text-emerald-500/80 font-medium text-sm md:text-base tracking-wide max-w-2xl text-center mt-5 px-4">
+                O hub oficial do 1º Mega Feirão G30. Acompanhe as vendas em tempo real e as posições de cada equipa.
+            </p>
+        </header>
+
+        <!-- Cartões de Estatísticas -->
+        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6 mb-8 px-2 md:px-0">
+            <div class="bg-gradient-to-b from-[#0b1f14] to-[#08170e] border-t-4 border-[#0ea5e9] rounded-xl p-6 flex items-center shadow-2xl relative overflow-hidden group">
+                <div class="absolute top-0 right-0 w-32 h-32 bg-[#0ea5e9]/10 rounded-full blur-2xl -mr-10 -mt-10 group-hover:bg-[#0ea5e9]/20 transition-all"></div>
+                <div class="bg-[#05100a] p-4 rounded-xl mr-6 border border-[#163323] shadow-inner shrink-0">
+                    <i data-lucide="trending-up" class="w-8 h-8 text-[#0ea5e9]"></i>
+                </div>
+                <div class="min-w-0">
+                    <p class="text-[#86b59d] font-bold text-xs uppercase tracking-widest mb-1 truncate">Total de Veículos</p>
+                    <p id="total-sales" class="text-4xl font-black text-white drop-shadow-md italic">0</p>
+                </div>
+            </div>
+
+            <div class="bg-gradient-to-b from-[#0b1f14] to-[#08170e] border-t-4 border-[#FF5500] rounded-xl p-6 flex items-center shadow-2xl relative overflow-hidden group transform md:-translate-y-2">
+                <div class="absolute inset-0 bg-[#FF5500]/5 group-hover:bg-[#FF5500]/10 transition-colors"></div>
+                <div class="absolute top-0 right-0 w-32 h-32 bg-[#FF5500]/20 rounded-full blur-2xl -mr-10 -mt-10"></div>
+                <div class="bg-[#05100a] p-4 rounded-xl mr-6 border border-[#FF5500]/30 relative z-10 shadow-[0_0_15px_rgba(255,85,0,0.2)] shrink-0">
+                    <i data-lucide="crown" class="w-8 h-8 text-[#FF5500]"></i>
+                </div>
+                <div class="relative z-10 min-w-0 w-full">
+                    <p class="text-[#86b59d] font-bold text-xs uppercase tracking-widest mb-1 truncate">Líder Isolado</p>
+                    <p id="top-store-name" class="text-2xl font-black text-white truncate drop-shadow-md italic">---</p>
+                    <p id="top-store-desc" class="text-xs text-[#FF5500] font-bold truncate uppercase"></p>
+                </div>
+            </div>
+
+            <div class="bg-gradient-to-b from-[#0b1f14] to-[#08170e] border-t-4 border-[#10b981] rounded-xl p-6 flex items-center shadow-2xl relative overflow-hidden group">
+                <div class="absolute top-0 right-0 w-32 h-32 bg-[#10b981]/10 rounded-full blur-2xl -mr-10 -mt-10 group-hover:bg-[#10b981]/20 transition-all"></div>
+                <div class="bg-[#05100a] p-4 rounded-xl mr-6 border border-[#163323] shadow-inner shrink-0">
+                    <i data-lucide="target" class="w-8 h-8 text-[#10b981]"></i>
+                </div>
+                <div class="min-w-0">
+                    <p class="text-[#86b59d] font-bold text-xs uppercase tracking-widest mb-1 truncate">Equipes Ativas</p>
+                    <p id="active-stores" class="text-4xl font-black text-white drop-shadow-md italic">0</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Controlos -->
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4 mb-6 bg-[#0b1f14]/80 backdrop-blur-sm p-3 rounded-2xl border border-[#163323] shadow-lg mx-2 md:mx-auto">
+            <div class="relative w-full md:w-96">
+                <i data-lucide="search" class="absolute left-4 top-1/2 transform -translate-y-1/2 text-[#64947c] w-5 h-5"></i>
+                <input 
+                    type="text" 
+                    id="search-input"
+                    placeholder="Encontre a sua loja..." 
+                    class="w-full bg-[#05100a] border border-[#163323] text-white font-bold rounded-xl pl-12 pr-4 py-3 focus:outline-none focus:border-[#FF5500] focus:ring-2 focus:ring-[#FF5500]/50 transition-all placeholder:text-[#426b55]"
+                />
+            </div>
+
+            <button 
+                id="toggle-sim-btn"
+                class="flex items-center justify-center w-full md:w-auto px-8 py-3 rounded-xl font-black tracking-wider uppercase transition-all duration-300 transform active:scale-95 bg-[#08170e] text-[#64947c] hover:bg-[#0f2e1e] hover:text-white border border-[#163323]">
+            </button>
+        </div>
+
+        <!-- Feed de Atividades Recentes -->
+        <div id="feed-container" class="max-w-7xl mx-auto mb-6 hidden px-2 md:px-0">
+            <div class="flex items-center gap-2 mb-3 px-2">
+                <i data-lucide="zap" class="w-5 h-5 text-[#FF5500] animate-pulse"></i>
+                <h3 class="text-[#64947c] font-black text-xs uppercase tracking-widest">Feed Ao Vivo • Últimas Vendas</h3>
+            </div>
+            <div id="feed-list" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+                <!-- Gerado via JS -->
+            </div>
+        </div>
+
+        <!-- Tabela de Classificação -->
+        <div class="max-w-7xl mx-auto bg-[#0b1f14]/80 backdrop-blur-md border border-[#163323] rounded-3xl shadow-2xl overflow-hidden mx-2 md:mx-auto">
+            <div class="p-4 md:p-5 bg-[#08170e] border-b border-[#163323] grid grid-cols-12 gap-2 md:gap-4 text-[10px] md:text-xs font-black text-[#64947c] uppercase tracking-widest">
+                <div class="col-span-2 md:col-span-1 text-center">Pos</div>
+                <div class="col-span-6 md:col-span-5">Consultor / Loja</div>
+                <div class="col-span-4 md:col-span-6 text-right md:text-left">Marcador</div>
+            </div>
+
+            <div id="leaderboard-list" class="divide-y divide-[#163323]/50 max-h-[550px] overflow-y-auto custom-scrollbar p-1 md:p-2">
+                <!-- Linhas da tabela geradas via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        // Inicializar ícones imediatamente
+        lucide.createIcons();
+
+        // Dados brutos
+        const rawList = `David Donato | Donauto Multimarcas
+Arturo Lopes / Boss Motors
+Nicolas | Binauto Veículos
+Adriane 
+Edilene 
+Bruno Mota | Autonorte SINOP
+Edilene 
+João Paulo I Revenda Veiculos
+Carlos Alexandre wachtmann| SA Veículos
+Gustavo Peris
+GARAGEM MODERNA VEICULOS LTDA
+Alencar Motors comércio de veículos ltda
+Abraao Car Ltda
+v8 multimarcas ltda
+R. de Noronha LTDA
+Qualicarro.com
+Ana Paula de Carvalho Silva
+Massalai Veículos
+Fábio Pereira Gonçalves
+Luana de Souza Gomes
+AF Comércio de Automóveis LTDA
+Personalitte veículos
+ALLAN CORRETORA MULTIMARCAS
+ALLAN CORRETORA MULTIMARCAS
+Número 1 Veículos
+M 3 VEICULOS LTDA
+multicon autos
+Dante comércio de automóveis Ltda
+Marcio | CORRÊIA VEÍCULOS
+Guilherme | Madricar Automóveis
+Luiz alves da silva filho| DAVICAR AUTOMOVEIS
+José Carlos Soares
+SERGIO EIITI SHIMOMOTO
+Elizabete Peres I Elo 
+Reginaldo Vasconcelos
+Sebastião Delprete Lemos
+ALEXANDRE DE MORAES
+LUCAS M FERREIRA
+Lauro marques
+Pedro Paulo Maia
+MAIKON C OLIVEIRA
+Diego Diedrich
+Everton F R de Oliveira
+Lucas de Souza
+Fulvio da C Silva
+Leonardo girao
+Fernando berwanger I Auto Giro 
+Rafael Fernandes
+Tiago Zorzi
+Ricardo F Roccho
+Célio | Célio Motors 
+Jhonny Escolastica | Garage 4 Motors
+Rodrigo dos Santos Paulino
+Grasielly R D Cordeiro
+DIAMOND VEÍCULOS
+Rodrigo Santos Rocha 
+Ezequiel Scursone Mota de Souza
+Lago automóveis
+C d da s Brasil
+Pacífico veículos e cia ltda
+Paulo Henrique dos Santos souza
+BLUE COMERCIO DE VEICULOS LTDA
+Ideal veículos
+Goiânia veículos
+Lucas I Autenza Veículos
+Daniel I Shop Car Multi.
+Cynthia I Prime Multi.
+Eglae I Sofix Car
+Alessandro I Irmãos Aguiar
+Jonatas Aguiar Canuto | UAI Veículos 
+Paulo Camargo de Quadros| Auto Center Veículos
+nardo Francisco de Souza Mattos | Auto norte veículos
+Fabio | AutoBah Veículos 
+Jose Neto | Auto Elite
+Josinha Borges | IA Veículos
+Marcos Oliveira / Recife Car
+Antonio Nivaldo / AutoX pb
+Osvaldo | Maxximum Automóveis
+Paulo Sergio | portal da revenda
+Joelson Penido | Rondocar Veículos
+Hermando | Seminovos Rionorte
+Luiz | FP veículos multimarcas
+Rubens Bittencourt | Grantorino motors
+João Alaercio |Junior Veículos
+PABLO CAR | PABLO
+Émerson | GRACIANO MULTIMARCAS
+Juliano I Auto Plus 
+Luiz Eduardo I Dado Car`;
+
+        // Estado Global
+        let stores = [];
+        let isSimulating = true;
+        let searchTerm = '';
+        let activities = [];
+        let timeLeft = 3 * 24 * 60 * 60; // 3 dias em segundos
+        let simulationInterval;
+        let timerInterval;
+
+        // Processamento
+        function parseData() {
+            const lines = rawList.split('\n').filter(line => line.trim() !== '');
+            return lines.map((line, index) => {
+                const parts = line.split(/\s*[|\/]\s*|\s+I\s+/);
+                let seller = '';
+                let store = '';
+
+                if (parts.length > 1) {
+                    seller = parts[0].trim();
+                    store = parts[1].trim();
+                } else {
+                    store = parts[0].trim();
+                }
+
+                return {
+                    id: index,
+                    seller: seller,
+                    store: store,
+                    sales: Math.floor(Math.random() * 5),
+                    target: 15 + Math.floor(Math.random() * 10),
+                    lastUpdate: Date.now()
+                };
+            });
+        }
+
+        // Relógio
+        function formatTime(seconds) {
+            const d = Math.floor(seconds / (3600 * 24));
+            const h = Math.floor((seconds % (3600 * 24)) / 3600);
+            const m = Math.floor((seconds % 3600) / 60);
+            const s = seconds % 60;
+            return `${d}D ${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+        }
+
+        function initTimer() {
+            timerInterval = setInterval(() => {
+                timeLeft = timeLeft > 0 ? timeLeft - 1 : 0;
+                document.getElementById('timer-display').innerText = formatTime(timeLeft);
+            }, 1000);
+            document.getElementById('timer-display').innerText = formatTime(timeLeft);
+        }
+
+        // Simulação
+        function initSimulation() {
+            if (simulationInterval) clearInterval(simulationInterval);
+            
+            simulationInterval = setInterval(() => {
+                if (!isSimulating) return;
+
+                const numSales = Math.floor(Math.random() * 3) + 1;
+                const newActivities = [];
+                
+                for (let i = 0; i < numSales; i++) {
+                    const randomIndex = Math.floor(Math.random() * stores.length);
+                    stores[randomIndex].sales += 1;
+                    stores[randomIndex].lastUpdate = Date.now();
+                    
+                    const storeName = stores[randomIndex].seller || stores[randomIndex].store;
+                    newActivities.push(`🔥 ${storeName} vendeu +1!`);
+                }
+                
+                activities = [...newActivities, ...activities].slice(0, 4);
+                renderAll();
+            }, 3500);
+        }
+
+        // Renderização
+        function getComputedData() {
+            let filtered = stores.filter(s => 
+                s.store.toLowerCase().includes(searchTerm.toLowerCase()) || 
+                (s.seller && s.seller.toLowerCase().includes(searchTerm.toLowerCase()))
+            );
+
+            filtered.sort((a, b) => {
+                if (b.sales !== a.sales) return b.sales - a.sales;
+                return a.store.localeCompare(b.store);
+            });
+
+            const totalSales = stores.reduce((acc, curr) => acc + curr.sales, 0);
+            const topStore = filtered.length > 0 ? filtered[0] : null;
+
+            return { sortedStores: filtered, totalSales, topStore };
+        }
+
+        function updateToggleButton() {
+            const btn = document.getElementById('toggle-sim-btn');
+            if (isSimulating) {
+                btn.className = "flex items-center justify-center w-full md:w-auto px-8 py-3 rounded-xl font-black tracking-wider uppercase transition-all duration-300 transform active:scale-95 bg-[#08170e] text-[#64947c] hover:bg-[#0f2e1e] hover:text-white border border-[#163323]";
+                btn.innerHTML = `<i data-lucide="pause" class="w-5 h-5 mr-3"></i> Evento Pausado`;
+            } else {
+                btn.className = "flex items-center justify-center w-full md:w-auto px-8 py-3 rounded-xl font-black tracking-wider uppercase transition-all duration-300 transform active:scale-95 bg-[#FF5500] text-white hover:bg-[#e64d00] hover:shadow-[0_0_20px_rgba(255,85,0,0.4)] border border-[#FF5500]";
+                btn.innerHTML = `<i data-lucide="play" class="w-5 h-5 mr-3"></i> Ao Vivo`;
+            }
+            lucide.createIcons();
+        }
+
+        function renderAll() {
+            const { sortedStores, totalSales, topStore } = getComputedData();
+
+            // Stats
+            document.getElementById('total-sales').innerText = totalSales;
+            document.getElementById('active-stores').innerText = stores.length;
+            
+            if (topStore) {
+                document.getElementById('top-store-name').innerText = topStore.seller || topStore.store;
+                document.getElementById('top-store-desc').innerText = topStore.seller ? topStore.store : '';
+            } else {
+                document.getElementById('top-store-name').innerText = '---';
+                document.getElementById('top-store-desc').innerText = '';
+            }
+
+            // Feed
+            const feedContainer = document.getElementById('feed-container');
+            const feedList = document.getElementById('feed-list');
+            
+            if (activities.length > 0) {
+                feedContainer.classList.remove('hidden');
+                feedList.innerHTML = activities.map(act => `
+                    <div class="bg-[#08170e] border border-[#163323] rounded-xl p-3 text-xs md:text-sm font-bold text-[#86b59d] animate-[pulse_1s_ease-in-out]">
+                        ${act}
+                    </div>
+                `).join('');
+            } else {
+                feedContainer.classList.add('hidden');
+            }
+
+            // Tabela
+            const leaderboardList = document.getElementById('leaderboard-list');
+            
+            if (sortedStores.length === 0) {
+                leaderboardList.innerHTML = `
+                    <div class="p-16 text-center">
+                        <i data-lucide="car" class="w-12 h-12 text-[#64947c] mx-auto mb-4"></i>
+                        <p class="text-[#64947c] font-bold uppercase tracking-widest">Nenhum resultado</p>
+                    </div>
+                `;
+            } else {
+                leaderboardList.innerHTML = sortedStores.map((store, index) => {
+                    const percentage = Math.min(100, Math.round((store.sales / store.target) * 100));
+                    const isTop1 = index === 0;
+                    const isTop2 = index === 1;
+                    const isTop3 = index === 2;
+                    const justUpdated = Date.now() - store.lastUpdate < 2000; 
+
+                    let posHTML = '';
+                    if (isTop1) posHTML = `<div class="w-8 h-8 md:w-10 md:h-10 bg-[#FF5500]/20 rounded-full flex items-center justify-center border border-[#FF5500]/50 shadow-[0_0_15px_rgba(255,85,0,0.3)]"><i data-lucide="crown" class="w-4 h-4 md:w-5 md:h-5 text-[#FF5500]"></i></div>`;
+                    else if (isTop2) posHTML = `<div class="w-8 h-8 md:w-10 md:h-10 bg-slate-300/10 rounded-full flex items-center justify-center border border-slate-300/30"><i data-lucide="medal" class="w-4 h-4 md:w-5 md:h-5 text-slate-300"></i></div>`;
+                    else if (isTop3) posHTML = `<div class="w-8 h-8 md:w-10 md:h-10 bg-amber-700/10 rounded-full flex items-center justify-center border border-amber-700/30"><i data-lucide="medal" class="w-4 h-4 md:w-5 md:h-5 text-amber-500"></i></div>`;
+                    else posHTML = `<span class="text-[#64947c] font-black text-lg md:text-xl italic">${index + 1}</span>`;
+
+                    const rowClass = `p-3 md:p-4 my-1 rounded-xl grid grid-cols-12 gap-2 md:gap-4 items-center transition-all duration-500 ${isTop1 ? 'bg-[#FF5500]/5 border border-[#FF5500]/20' : 'hover:bg-[#122b1c] border border-transparent'} ${justUpdated ? 'bg-[#FF5500]/20 scale-[1.01] border-[#FF5500]/50 shadow-lg shadow-[#FF5500]/10' : ''}`;
+                    const nameColor = isTop1 ? 'text-[#FF5500] text-base md:text-xl' : isTop2 || isTop3 ? 'text-white text-base md:text-lg' : 'text-zinc-200 text-sm md:text-base';
+                    const barColor = percentage >= 100 ? 'bg-gradient-to-r from-[#10b981] to-[#059669]' : isTop1 ? 'bg-gradient-to-r from-[#FF5500] to-[#ff7b33]' : percentage >= 50 ? 'bg-gradient-to-r from-[#cc4400] to-[#FF5500]' : 'bg-[#1f4731]';
+                    const salesColor = isTop1 ? 'text-[#FF5500] drop-shadow-[0_0_8px_rgba(255,85,0,0.4)]' : percentage >= 100 ? 'text-[#10b981] drop-shadow-[0_0_8px_rgba(16,185,129,0.4)]' : 'text-white';
+                    
+                    const flameHTML = percentage >= 100 ? `<div class="absolute -top-2 -right-1 md:-top-3 md:-right-2 animate-bounce"><i data-lucide="flame" class="w-5 h-5 md:w-6 md:h-6 text-[#FF5500] fill-[#FF5500] drop-shadow-[0_0_5px_rgba(255,85,0,0.8)]"></i></div>` : '';
+                    const storeDescHTML = store.seller ? `<span class="text-[10px] md:text-xs font-bold text-[#64947c] truncate uppercase tracking-wider">${store.store}</span>` : '';
+
+                    return `
+                        <div class="${rowClass}">
+                            <div class="col-span-2 md:col-span-1 flex justify-center items-center">
+                                ${posHTML}
+                            </div>
+                            <div class="col-span-6 md:col-span-5 flex flex-col justify-center overflow-hidden">
+                                <span class="font-black truncate uppercase tracking-wide ${nameColor}">${store.seller || store.store}</span>
+                                ${storeDescHTML}
+                            </div>
+                            <div class="col-span-4 md:col-span-6 flex items-center justify-end md:justify-start gap-3 md:gap-6">
+                                <div class="flex-1 hidden md:block bg-[#05100a] h-6 rounded-md overflow-hidden border border-[#163323] relative skew-x-[-10deg]">
+                                    <div class="h-full transition-all duration-1000 ease-out relative overflow-hidden ${barColor}" style="width: ${Math.max(5, percentage)}%">
+                                        <div class="absolute inset-0 opacity-20 bg-[repeating-linear-gradient(45deg,transparent,transparent_10px,#000_10px,#000_20px)]"></div>
+                                        <div class="absolute top-0 left-0 right-0 bottom-0 bg-gradient-to-r from-transparent via-white/30 to-transparent animate-shimmer"></div>
+                                    </div>
+                                    <div class="absolute inset-0 flex items-center justify-center text-[10px] font-black tracking-widest uppercase text-white/90 skew-x-[10deg] drop-shadow-md">
+                                        Meta: ${store.target}
+                                    </div>
+                                </div>
+                                <div class="flex flex-col items-center justify-center min-w-[40px] md:min-w-[80px] bg-[#05100a] px-2 py-1 rounded-lg border border-[#163323] relative">
+                                    ${flameHTML}
+                                    <span class="font-black text-xl md:text-3xl italic leading-none ${salesColor}">
+                                        ${store.sales}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // Recriar ícones SVG (Necessário sempre que alteramos innerHTML)
+            lucide.createIcons();
+        }
+
+        // Inicialização Global
+        document.addEventListener('DOMContentLoaded', () => {
+            stores = parseData();
+            
+            document.getElementById('search-input').addEventListener('input', (e) => {
+                searchTerm = e.target.value;
+                renderAll();
+            });
+
+            document.getElementById('toggle-sim-btn').addEventListener('click', () => {
+                isSimulating = !isSimulating;
+                updateToggleButton();
+                renderAll();
+            });
+
+            updateToggleButton();
+            initTimer();
+            initSimulation();
+            renderAll();
+        });
+
+    </script>
+</body>
+</html>
